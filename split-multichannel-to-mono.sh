@@ -131,6 +131,10 @@ for base in "${bases[@]}"; do
     codec="$(probe "$src" codec_name)"
     if ! [[ "$ch" =~ ^[0-9]+$ ]] || [[ "$ch" -lt 1 ]]; then
       echo "  ! $(basename "$src"): can't read channel count — skipping this take"
+      # Show what ffprobe actually said, so the cause isn't a guess.
+      echo "    ffprobe returned: '$ch'"
+      ffprobe -v error -select_streams a:0 -show_entries stream=channels -of csv=p=0 "$src" 2>&1 >/dev/null \
+        | sed 's/^/    ffprobe: /' || true
       bad=1; break
     fi
     if [[ "$ch" -gt 1 && "$codec" != pcm_* ]]; then
